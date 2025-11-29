@@ -1,0 +1,180 @@
+import java.util.InputMismatchException;
+import java.util.Random;
+import java.util.Scanner;
+
+// ============================
+// Player Class
+// ============================
+class Player {
+    private String name;
+    private int position;
+
+    public Player(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Player name cannot be empty!");
+        }
+        this.name = name.trim();
+        this.position = 0;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getPosition() {
+        return position;
+    }
+
+    public void setPosition(int newPosition) {
+        this.position = newPosition;
+    }
+}
+
+
+// ============================
+// Board Class (Snakes & Ladders)
+// ============================
+class Board {
+
+    public int checkPosition(int pos) {
+        switch (pos) {
+
+            // Ladders
+            case 4:  System.out.println("Ladder! Climb to 14"); return 14;
+            case 9:  System.out.println("Ladder! Climb to 31"); return 31;
+            case 20: System.out.println("Ladder! Climb to 38"); return 38;
+            case 28: System.out.println("Ladder! Climb to 84"); return 84;
+            case 40: System.out.println("Ladder! Climb to 59"); return 59;
+            case 63: System.out.println("Ladder! Climb to 81"); return 81;
+
+            // Snakes
+            case 17: System.out.println("Snake! Go down to 7");  return 7;
+            case 54: System.out.println("Snake! Go down to 34"); return 34;
+            case 62: System.out.println("Snake! Go down to 19"); return 19;
+            case 64: System.out.println("Snake! Go down to 21"); return 21;
+            case 87: System.out.println("Snake! Go down to 24"); return 24;
+            case 93: System.out.println("Snake! Go down to 73"); return 73;
+            case 95: System.out.println("Snake! Go down to 75"); return 75;
+            case 99: System.out.println("Snake! Go down to 78"); return 78;
+
+            default: return pos;
+        }
+    }
+}
+
+
+// ============================
+// Game Engine Class
+// ============================
+class Game {
+    private Player p1, p2;
+    private Board board;
+    private Random rand = new Random();
+    private Scanner sc = new Scanner(System.in);
+
+    public Game(String player1, String player2) {
+        try {
+            this.p1 = new Player(player1);
+            this.p2 = new Player(player2);
+        } catch (IllegalArgumentException e) {
+            System.out.println(" Error: " + e.getMessage());
+            System.out.println("Using default names instead.");
+            this.p1 = new Player("Player1");
+            this.p2 = new Player("Player2");
+        }
+        this.board = new Board();
+    }
+
+    // Dice roll
+    private int rollDice() {
+        return rand.nextInt(6) + 1;
+    }
+
+    // Turn for a player
+    private void playTurn(Player player) {
+        System.out.println("\n" + player.getName() + ": Press Enter to roll the dice...");
+
+        try {
+            String input = sc.nextLine();
+            if (!input.isEmpty()) {
+                throw new Exception("You must press only Enter to roll the dice!");
+            }
+        } catch (Exception e) {
+            System.out.println(" Warning: " + e.getMessage());
+            System.out.println("Rolling dice automatically...");
+        }
+
+        int dice = rollDice();
+        System.out.println(player.getName() + " rolled: " + dice);
+
+        int newPos = player.getPosition();
+
+        if (newPos + dice <= 100) {
+            newPos += dice;
+        } else {
+            System.out.println(" Cannot move beyond 100!");
+        }
+
+        System.out.println(player.getName() + " moved to: " + newPos);
+
+        newPos = board.checkPosition(newPos);
+        player.setPosition(newPos);
+
+        System.out.println(player.getName() + " current position: " + newPos);
+    }
+
+    // Run the game
+    public void start() {
+        System.out.println("\n=== OOP + EXCEPTION HANDLED SNAKE & LADDER GAME ===");
+
+        try {
+            while (true) {
+
+                // Player 1 turn
+                playTurn(p1);
+                if (p1.getPosition() == 100) {
+                    System.out.println("\n " + p1.getName() + " WINS THE GAME! 🎉");
+                    break;
+                }
+
+                // Player 2 turn
+                playTurn(p2);
+                if (p2.getPosition() == 100) {
+                    System.out.println("\n " + p2.getName() + " WINS THE GAME! 🎉");
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Unexpected error: " + e.getMessage());
+        }
+    }
+}
+
+
+// ============================
+// MAIN CLASS
+// ============================
+public class Main {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        String p1 = "", p2 = "";
+
+        try {
+            System.out.println("Enter Player 1 Name:");
+            p1 = sc.nextLine();
+
+            System.out.println("Enter Player 2 Name:");
+            p2 = sc.nextLine();
+
+        } catch (InputMismatchException e) {
+            System.out.println(" Invalid input! Using default names.");
+            p1 = "Player1";
+            p2 = "Player2";
+        }
+
+        Game game = new Game(p1, p2);
+        game.start();
+    }
+}
